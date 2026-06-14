@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order Confirmed - ShopHub</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar-custom">
+        <div class="container-fluid">
+            <div class="nav-content">
+                <a href="home.html" class="nav-brand">
+                    <i class="fas fa-shopping-bag"></i>
+                    <span>ShopHub</span>
+                </a>
+
+                <div class="nav-links">
+                    <a href="home.html" class="nav-link">
+                        <i class="fas fa-home"></i>
+                        <span>Home</span>
+                    </a>
+                    <a href="you.html" class="nav-link">
+                        <i class="fas fa-user"></i>
+                        <span>You</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Success Content -->
+    <main class="main-content success-page">
+        <div class="container">
+            <div class="success-container">
+                <!-- Success Icon with Animation -->
+                <div class="success-icon">
+                    <div class="success-circle">
+                        <div class="success-checkmark">
+                            <i class="fas fa-check"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Success Message -->
+                <h1 class="success-title">Order Placed Successfully!</h1>
+                <p class="success-subtitle">Thank you for shopping with us</p>
+
+                <!-- Order Details -->
+                <div class="order-success-details">
+                    <div class="detail-item">
+                        <span class="detail-label">Order ID:</span>
+                        <span class="detail-value" id="orderId">#12345678</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Order Date:</span>
+                        <span class="detail-value" id="orderDate">-</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Total Amount:</span>
+                        <span class="detail-value" id="orderTotal">₹0</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Payment Method:</span>
+                        <span class="detail-value" id="paymentMethod">-</span>
+                    </div>
+                </div>
+
+                <!-- Delivery Timeline -->
+                <div class="delivery-timeline">
+                    <h3>Estimated Delivery</h3>
+                    <div class="timeline-item active">
+                        <div class="timeline-icon">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <div class="timeline-content">
+                            <h4>Order Confirmed</h4>
+                            <p id="confirmedDate">Today</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-icon">
+                            <i class="fas fa-box"></i>
+                        </div>
+                        <div class="timeline-content">
+                            <h4>Packed</h4>
+                            <p id="packedDate">Tomorrow</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-icon">
+                            <i class="fas fa-truck"></i>
+                        </div>
+                        <div class="timeline-content">
+                            <h4>Shipped</h4>
+                            <p id="shippedDate">In 2 days</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-icon">
+                            <i class="fas fa-home"></i>
+                        </div>
+                        <div class="timeline-content">
+                            <h4>Delivered</h4>
+                            <p id="deliveryDate">Within 5 days</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="success-actions">
+                    <a href="you.html" class="btn-secondary">
+                        <i class="fas fa-box"></i> View Orders
+                    </a>
+                    <a href="home.html" class="btn-primary">
+                        <i class="fas fa-shopping-bag"></i> Continue Shopping
+                    </a>
+                </div>
+
+                <!-- Additional Info -->
+                <div class="success-info">
+                    <div class="info-card">
+                        <i class="fas fa-envelope"></i>
+                        <p>Order confirmation sent to your email</p>
+                    </div>
+                    <div class="info-card">
+                        <i class="fas fa-mobile-alt"></i>
+                        <p>Track your order via SMS updates</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="js/products.js"></script>
+    <script src="js/script.js"></script>
+    <script>
+        /**
+         * Order Success Page Logic
+         * Displays order confirmation and delivery timeline
+         */
+
+        document.addEventListener('DOMContentLoaded', function() {
+            checkAuth();
+            loadOrderDetails();
+            animateSuccess();
+        });
+
+        function loadOrderDetails() {
+            // Get the most recent order
+            const orders = JSON.parse(localStorage.getItem('orders') || '[]');
+            
+            if (orders.length === 0) {
+                window.location.href = 'home.html';
+                return;
+            }
+
+            const latestOrder = orders[0];
+            const orderDate = new Date(latestOrder.date);
+
+            // Update order details
+            document.getElementById('orderId').textContent = `#${latestOrder.id.toString().slice(-8)}`;
+            document.getElementById('orderDate').textContent = orderDate.toLocaleDateString('en-IN', {
+                day: 'numeric',
+                month: 'long',
+                year: 'numeric'
+            });
+            document.getElementById('orderTotal').textContent = `₹${latestOrder.total}`;
+            document.getElementById('paymentMethod').textContent = latestOrder.paymentMethod;
+
+            // Update delivery timeline
+            updateTimeline(orderDate);
+        }
+
+        function updateTimeline(orderDate) {
+            const today = new Date();
+            
+            // Confirmed date
+            document.getElementById('confirmedDate').textContent = 
+                orderDate.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+
+            // Packed date (next day)
+            const packedDate = new Date(orderDate);
+            packedDate.setDate(packedDate.getDate() + 1);
+            document.getElementById('packedDate').textContent = 
+                packedDate.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+
+            // Shipped date (2 days)
+            const shippedDate = new Date(orderDate);
+            shippedDate.setDate(shippedDate.getDate() + 2);
+            document.getElementById('shippedDate').textContent = 
+                shippedDate.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+
+            // Delivery date (5 days)
+            const deliveryDate = new Date(orderDate);
+            deliveryDate.setDate(deliveryDate.getDate() + 5);
+            document.getElementById('deliveryDate').textContent = 
+                deliveryDate.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+        }
+
+        function animateSuccess() {
+            // Trigger success animation
+            setTimeout(() => {
+                document.querySelector('.success-circle').classList.add('animate');
+                document.querySelector('.success-checkmark').classList.add('animate');
+            }, 300);
+
+            // Animate timeline items
+            const timelineItems = document.querySelectorAll('.timeline-item');
+            timelineItems.forEach((item, index) => {
+                setTimeout(() => {
+                    item.classList.add('show');
+                }, 800 + (index * 200));
+            });
+        }
+    </script>
+</body>
+</html>
